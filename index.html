@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampBite</title>
+<style>
+:root{--ink:#17243a;--blue:#315c91;--orange:#f2a65a;--muted:#68758a;--line:#e6e9ef;--bg:#f3f5f8;--green:#26734d;--red:#a43c3c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+header{background:var(--ink);color:white;padding:16px max(4vw,18px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:1.55rem;font-weight:850}.brand span{color:var(--orange)}header p{margin:0;color:#c7d2e2;font-size:.9rem}
+nav{display:flex;gap:8px;flex-wrap:wrap}.navbtn{border:1px solid #53627a;background:transparent;color:white;padding:9px 13px;border-radius:9px;font-weight:700}.navbtn.active,.navbtn:hover{background:white;color:var(--ink)}
+main{max-width:1120px;margin:28px auto;padding:0 18px}.hero{padding:25px;border-radius:20px;background:linear-gradient(120deg,#e8f0fa,#fff1df);margin-bottom:20px}
+.eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.13em;color:var(--blue);text-transform:uppercase}h1{font-size:clamp(2rem,5vw,2.7rem);line-height:1.1;margin:7px 0}h2{font-size:1.2rem;margin:0 0 14px}h3{margin:0}.muted,.hero p{color:var(--muted)}
+.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:19px;margin-bottom:18px}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.item{border:1px solid var(--line);border-radius:13px;padding:13px;display:flex;flex-direction:column;gap:7px}
+.pic{height:78px;background:#f7f3eb;border-radius:10px;display:grid;place-items:center;font-size:2.5rem}.desc{font-size:.85rem;color:var(--muted);min-height:38px}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.primary,.secondary,.add,.danger{border:0;border-radius:9px;padding:10px 13px;font-weight:750}.primary{background:var(--blue);color:white}.secondary{background:#edf1f6;color:var(--ink)}.add{background:var(--orange);color:#342312;padding:8px 11px}.danger{background:#faeaea;color:var(--red)}
+.cartrow,.orderrow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;align-items:center}.qty{display:flex;align-items:center;gap:7px}.qty button{background:white;border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.total{display:flex;justify-content:space-between;font-weight:850;border-top:1px solid var(--line);padding-top:12px;margin:12px 0}
+.field{display:grid;gap:5px;margin:10px 0}.field label{font-weight:700;font-size:.88rem}.field input,.field textarea,.field select{width:100%;border:1px solid #ccd4df;border-radius:8px;padding:10px;background:white}.field textarea{min-height:65px}
+.status,.note{background:#f1f5f9;border-radius:10px;padding:11px;margin-top:12px;font-size:.88rem}.notice{background:#fff7e9;border:1px solid #f0d9b4;border-radius:10px;padding:12px;margin:12px 0;color:#69491f}
+.stars{display:flex;gap:6px}.star{font-size:1.8rem;color:#c7ced8;border:0;background:none;padding:0}.star.on{color:#e5a52f}
+.admin-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:18px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;border-radius:99px;padding:3px 9px;background:#edf1f6;font-size:.78rem;font-weight:700}.available{color:var(--green);background:#e8f5ee}.unavailable{color:var(--red);background:#faeaea}
+.hidden{display:none!important}.admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.admin-tabs button{border:0;background:#edf1f6;border-radius:8px;padding:9px 12px;font-weight:700}.admin-tabs button.active{background:var(--blue);color:white}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:.82rem}
+@media(max-width:760px){.layout,.admin-grid{grid-template-columns:1fr}}@media(max-width:460px){.menu{grid-template-columns:1fr}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">Camp<span>Bite</span></div><p>School food, made simpler.</p></div>
+ <nav>
+  <button class="navbtn active" id="studentTab" onclick="showView('student')">Student</button>
+  <button class="navbtn" id="adminTab" onclick="showView('admin')">Admin Panel</button>
+ </nav>
+</header>
+<main>
+<section id="studentView">
+ <section class="hero"><div class="eyebrow">Student food ordering</div><h1>Choose it. Order it. Pick it up.</h1><p>Browse the school menu, add items to your cart, and place a demo order.</p><div id="specialBanner"></div></section>
+ <div class="layout">
+  <section class="panel"><h2>Today's menu</h2><div class="menu" id="menu"></div></section>
+  <aside class="panel" id="order"><h2>Your order</h2><div id="cart" class="muted">Your cart is empty. Add something from the menu.</div><div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
+   <div class="field"><label for="studentName">Student name</label><input id="studentName" placeholder="Enter your name"></div>
+   <div class="field"><label for="pickup">Pickup time</label><select id="pickup"><option>Next available break</option><option>Lunch</option><option>After school</option></select></div>
+   <button class="primary" id="placeOrder" style="width:100%">Place demo order</button><div class="status" id="studentStatus" aria-live="polite">No order placed yet.</div><p class="muted" style="font-size:.8rem">Prototype only: no payment is collected and orders are saved only in this browser.</p>
+  </aside>
+ </div>
+ <section class="panel"><h2>Rate the service</h2><p class="muted">Rate the ordering and pickup service, not the food.</p>
+  <div class="field"><label>Choose a rating</label><div class="stars" id="stars"><button class="star" data-n="1">★</button><button class="star" data-n="2">★</button><button class="star" data-n="3">★</button><button class="star" data-n="4">★</button><button class="star" data-n="5">★</button></div></div>
+  <div class="field"><label for="review">Comment (optional)</label><textarea id="review" placeholder="How was the service?"></textarea></div><button class="secondary" id="sendReview">Submit service rating</button><p class="muted" id="feedback" aria-live="polite"></p>
+ </section>
+</section>
+
+<section id="adminView" class="hidden">
+ <section class="hero"><div class="eyebrow">CampBite management</div><h1>Admin Panel</h1><p>Manage the menu, orders, and school announcements from inside CampBite.</p></section>
+ <section id="adminLogin" class="panel" style="max-width:480px;margin:0 auto 20px">
+  <h2>Administrator sign in</h2><p class="muted">Demo access for this prototype.</p>
+  <div class="field"><label for="adminPin">Demo PIN</label><input id="adminPin" type="password" placeholder="Enter demo PIN"></div>
+  <button class="primary" onclick="loginAdmin()">Sign in</button><p id="loginMessage" class="muted"></p>
+  <div class="notice">Demo PIN: <b>2468</b>. This is only a visual prototype login, not secure authentication.</div>
+ </section>
+ <section id="adminArea" class="hidden">
+  <div class="panel admin-head"><div><h2>Management dashboard</h2><span class="muted">Changes are saved in this browser.</span></div><button class="secondary" onclick="logoutAdmin()">Log out</button></div>
+  <div class="admin-tabs">
+   <button class="active" onclick="adminSection('products',this)">Menu products</button>
+   <button onclick="adminSection('orders',this)">Orders</button>
+   <button onclick="adminSection('announcement',this)">Announcement</button>
+   <button onclick="adminSection('reviews',this)">Service ratings</button>
+  </div>
+  <section id="productsSection">
+   <div class="admin-grid">
+    <div class="panel"><h2 id="productFormTitle">Add a product</h2>
+     <input type="hidden" id="editId">
+     <div class="field"><label for="productName">Product name</label><input id="productName" placeholder="e.g. Cheese sandwich"></div>
+     <div class="field"><label for="productDescription">Description</label><textarea id="productDescription" placeholder="Short description"></textarea></div>
+     <div class="field"><label for="productPrice">Price (R$)</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="12.50"></div>
+     <div class="field"><label for="productEmoji">Menu icon (emoji)</label><input id="productEmoji" maxlength="6" placeholder="🥪"></div>
+     <div class="field"><label><input id="productAvailable" type="checkbox" checked style="width:auto"> Available</label></div>
+     <button class="primary" onclick="saveProduct()">Save product</button> <button class="secondary" onclick="clearProductForm()">Clear</button>
+     <p id="productMessage" class="muted"></p>
+    </div>
+    <div class="panel"><h2>Current menu</h2><div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+   </div>
+  </section>
+  <section id="ordersSection" class="hidden panel"><h2>Student orders</h2><p class="muted">Update an order's status as it is prepared.</p><div class="table-wrap"><table><thead><tr><th>Order</th><th>Student</th><th>Items</th><th>Total</th><th>Pickup</th><th>Status</th></tr></thead><tbody id="orderRows"></tbody></table></div></section>
+  <section id="announcementSection" class="hidden panel"><h2>School announcement / special</h2><p class="muted">This message appears on the student menu.</p><div class="field"><label for="announcementText">Announcement</label><textarea id="announcementText" placeholder="Today's special..."></textarea></div><button class="primary" onclick="saveAnnouncement()">Publish announcement</button><button class="secondary" onclick="clearAnnouncement()">Remove</button><p id="announcementMessage" class="muted"></p></section>
+  <section id="reviewsSection" class="hidden panel"><h2>Service ratings</h2><p class="muted">These ratings are about the ordering and pickup service, not the food.</p><div id="reviewRows"></div></section>
+ </section>
+</section>
+</main>
+<footer>CampBite · Student project prototype · Sample menu and prices</footer>
+<script>
+const defaultFoods=[
+ {id:1,n:"Chicken sandwich",d:"Grilled chicken, lettuce and cheese.",p:12.5,e:"🥪",available:true},
+ {id:2,n:"Cheese bread",d:"A warm Brazilian snack.",p:6,e:"🧀",available:true},
+ {id:3,n:"Fruit cup",d:"Fresh seasonal fruit.",p:8,e:"🍓",available:true},
+ {id:4,n:"Juice",d:"Chilled fruit juice.",p:5.5,e:"🧃",available:true}
+];
+const load=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}};
+let foods=load("campbite_foods",defaultFoods),orders=load("campbite_orders",[]),reviews=load("campbite_reviews",[]),announcement=localStorage.getItem("campbite_announcement")||"",cart={},rating=0,adminLogged=false;
+const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+function persist(){localStorage.setItem("campbite_foods",JSON.stringify(foods));localStorage.setItem("campbite_orders",JSON.stringify(orders));localStorage.setItem("campbite_reviews",JSON.stringify(reviews))}
+function showView(view){document.getElementById("studentView").classList.toggle("hidden",view!=="student");document.getElementById("adminView").classList.toggle("hidden",view!=="admin");document.getElementById("studentTab").classList.toggle("active",view==="student");document.getElementById("adminTab").classList.toggle("active",view==="admin");if(view==="admin"&&!adminLogged){document.getElementById("adminPin").focus()}}
+function renderMenu(){const available=foods.filter(x=>x.available);document.getElementById("menu").innerHTML=available.length?available.map(x=>`<article class="item"><div class="pic">${escapeHTML(x.e||"🍽️")}</div><h3>${escapeHTML(x.n)}</h3><div class="desc">${escapeHTML(x.d)}</div><div class="bottom"><b>${brl(x.p)}</b><button class="add" onclick="addToCart(${x.id})">Add</button></div></article>`).join(""):'<p class="muted">No products are available right now.</p>';document.getElementById("specialBanner").innerHTML=announcement?`<div class="notice"><b>School update:</b> ${escapeHTML(announcement)}</div>`:""}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addToCart(id){cart[id]=(cart[id]||0)+1;drawCart()}
+function changeQty(id,n){cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];drawCart()}
+function drawCart(){const rows=Object.entries(cart).filter(([id])=>foods.some(x=>x.id==id&&x.available));cart=Object.fromEntries(rows);const count=rows.reduce((s,[,q])=>s+q,0);document.getElementById("cart").innerHTML=rows.length?rows.map(([id,q])=>{const x=foods.find(f=>f.id==id);return `<div class="cartrow"><span>${escapeHTML(x.n)}<br><small>${brl(x.p*q)}</small></span><span class="qty"><button onclick="changeQty(${id},-1)">−</button>${q}<button onclick="changeQty(${id},1)">+</button></span></div>`}).join(""):'Your cart is empty. Add something from the menu.';document.getElementById("total").textContent=brl(rows.reduce((s,[id,q])=>s+foods.find(x=>x.id==id).p*q,0));}
+document.getElementById("placeOrder").onclick=()=>{const name=document.getElementById("studentName").value.trim(),rows=Object.entries(cart);if(!rows.length){alert("Add an item first.");return}if(!name){alert("Enter your name.");return}const items=rows.map(([id,q])=>{const f=foods.find(x=>x.id==id);return {name:f.n,qty:q,price:f.p}}),total=items.reduce((s,x)=>s+x.qty*x.price,0),order={id:Math.floor(1000+Math.random()*9000),name,items,total,pickup:document.getElementById("pickup").value,status:"Received",created:new Date().toLocaleString()};orders.unshift(order);persist();document.getElementById("studentStatus").textContent=`Order #${order.id} received for ${name}. Status: ${order.status}.`;cart={};drawCart()};
+document.querySelectorAll(".star").forEach(b=>b.onclick=()=>{rating=+b.dataset.n;document.querySelectorAll(".star").forEach(s=>s.classList.toggle("on",+s.dataset.n<=rating))});
+document.getElementById("sendReview").onclick=()=>{const feedback=document.getElementById("feedback");if(!rating){feedback.textContent="Choose a star rating first.";return}reviews.unshift({rating,comment:document.getElementById("review").value.trim(),date:new Date().toLocaleString()});persist();feedback.textContent="Thanks! Your service rating was saved in this browser.";rating=0;document.querySelectorAll(".star").forEach(s=>s.classList.remove("on"));document.getElementById("review").value=""};
+function loginAdmin(){if(document.getElementById("adminPin").value==="2468"){adminLogged=true;document.getElementById("adminLogin").classList.add("hidden");document.getElementById("adminArea").classList.remove("hidden");renderAdmin()}else document.getElementById("loginMessage").textContent="Incorrect demo PIN."}
+function logoutAdmin(){adminLogged=false;document.getElementById("adminArea").classList.add("hidden");document.getElementById("adminLogin").classList.remove("hidden");document.getElementById("adminPin").value=""}
+function adminSection(which,btn){["products","orders","announcement","reviews"].forEach(x=>document.getElementById(x+"Section").classList.toggle("hidden",x!==which));document.querySelectorAll(".admin-tabs button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");if(which==="orders")renderOrders();if(which==="reviews")renderReviews()}
+function renderAdmin(){renderProducts();renderOrders();renderReviews();document.getElementById("announcementText").value=announcement}
+function renderProducts(){document.getElementById("productRows").innerHTML=foods.map(x=>`<tr><td><b>${escapeHTML(x.e)} ${escapeHTML(x.n)}</b><br><small class="muted">${escapeHTML(x.d)}</small></td><td>${brl(x.p)}</td><td><span class="pill ${x.available?"available":"unavailable"}">${x.available?"Available":"Unavailable"}</span></td><td><button class="secondary" onclick="editProduct(${x.id})">Edit</button> <button class="danger" onclick="deleteProduct(${x.id})">Delete</button></td></tr>`).join("")||'<tr><td colspan="4">No products yet.</td></tr>'}
+function saveProduct(){const name=document.getElementById("productName").value.trim(),desc=document.getElementById("productDescription").value.trim(),price=Number(document.getElementById("productPrice").value),emoji=document.getElementById("productEmoji").value.trim()||"🍽️",available=document.getElementById("productAvailable").checked,editId=Number(document.getElementById("editId").value);if(!name||!Number.isFinite(price)||price<0){document.getElementById("productMessage").textContent="Enter a product name and a valid price.";return}if(editId){foods=foods.map(x=>x.id===editId?{...x,n:name,d:desc,p:price,e:emoji,available}:x)}else foods.push({id:Date.now(),n:name,d:desc,p:price,e:emoji,available});persist();clearProductForm();renderProducts();renderMenu();drawCart();document.getElementById("productMessage").textContent="Product saved."}
+function editProduct(id){const x=foods.find(f=>f.id===id);if(!x)return;document.getElementById("editId").value=x.id;document.getElementById("productName").value=x.n;document.getElementById("productDescription").value=x.d;document.getElementById("productPrice").value=x.p;document.getElementById("productEmoji").value=x.e;document.getElementById("productAvailable").checked=x.available;document.getElementById("productFormTitle").textContent="Edit product"}
+function clearProductForm(){["editId","productName","productDescription","productPrice","productEmoji"].forEach(id=>document.getElementById(id).value="");document.getElementById("productAvailable").checked=true;document.getElementById("productFormTitle").textContent="Add a product"}
+function deleteProduct(id){if(!confirm("Delete this product from the menu?"))return;foods=foods.filter(x=>x.id!==id);delete cart[id];persist();renderProducts();renderMenu();drawCart()}
+function renderOrders(){document.getElementById("orderRows").innerHTML=orders.map((o,i)=>`<tr><td><b>#${o.id}</b><br><small class="muted">${escapeHTML(o.created||"")}</small></td><td>${escapeHTML(o.name)}</td><td>${o.items.map(x=>`${x.qty} × ${escapeHTML(x.name)}`).join("<br>")}</td><td>${brl(o.total)}</td><td>${escapeHTML(o.pickup)}</td><td><select onchange="updateOrder(${i},this.value)">${["Received","Preparing","Ready for pickup","Completed","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")||'<tr><td colspan="6">No demo orders yet.</td></tr>'}
+function updateOrder(i,status){orders[i].status=status;persist();renderOrders()}
+function saveAnnouncement(){announcement=document.getElementById("announcementText").value.trim();localStorage.setItem("campbite_announcement",announcement);renderMenu();document.getElementById("announcementMessage").textContent="Announcement published in this browser."}
+function clearAnnouncement(){announcement="";localStorage.removeItem("campbite_announcement");document.getElementById("announcementText").value="";renderMenu();document.getElementById("announcementMessage").textContent="Announcement removed."}
+function renderReviews(){document.getElementById("reviewRows").innerHTML=reviews.length?reviews.map(r=>`<div class="orderrow"><div><b>${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</b><div>${escapeHTML(r.comment||"No comment")}</div><small class="muted">${escapeHTML(r.date)}</small></div></div>`).join(""):'<p class="muted">No service ratings submitted yet.</p>'}
+renderMenu();drawCart();
+</script>
+</body>
+</html>
